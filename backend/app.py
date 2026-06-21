@@ -18,10 +18,11 @@ def get_students():
     return: Array of student objects
     """
     # TODO: replace with your implementation. This is a mock response
-    return jsonify([
-        {'course': 'COMP1531', 'id': 1, 'mark': 85, 'name': 'Alice Zhang'},
-        {'course': 'COMP1531', 'id': 2, 'mark': 72, 'name': 'Bob Smith'}
-    ]), 200
+    # return jsonify([
+    #     {'course': 'COMP1531', 'id': 1, 'mark': 85, 'name': 'Alice Zhang'},
+    #     {'course': 'COMP1531', 'id': 2, 'mark': 72, 'name': 'Bob Smith'}
+    # ]), 200
+    return jsonify(db.get_all_students()), 200
 
 
 @app.route("/students", methods=["POST"])
@@ -37,7 +38,8 @@ def create_student():
     # Getting the request body - replace with your implementation
     student_data = request.json
 
-    pass
+    inserted_student = db.insert_student(student_data["name"], student_data["course"], student_data.get("mark", 0))
+    return jsonify(inserted_student), 200
 
 
 @app.route("/students/<int:student_id>", methods=["PUT"])
@@ -49,7 +51,14 @@ def update_student(student_id):
     param mark: The mark the student received (from request body)
     return: The updated student if successful
     """
-    pass  # replace with your implementation
+
+    update_data = request.json
+    updated_student = db.update_student(student_id, update_data["name"], update_data["course"], update_data["mark"])
+    if not updated_student:
+        return jsonify({"error": "Student not found"}), 404
+    return jsonify(updated_student), 200        
+
+    # pass  # replace with your implementation
 
 
 @app.route("/students/<int:student_id>", methods=["DELETE"])
@@ -58,7 +67,12 @@ def delete_student(student_id):
     Route to delete student by id
     return: The deleted student
     """
-    pass  # replace with your implementation
+    deleted_student = db.delete_student(student_id)
+    if not deleted_student:
+        return jsonify({"error": "Student not found"}), 404
+    return jsonify(deleted_student), 200
+
+    # pass  # replace with your implementation
 
 
 @app.route("/stats")
@@ -67,8 +81,24 @@ def get_stats():
     Route to show the stats of all student marks 
     return: An object with the stats (count, average, min, max)
     """
-    pass  # replace with your implementation
+    # pass  # replace with your implementation
+    students = db.get_all_students()
+    marks = [student["mark"] for student in students]
 
+    if not marks:
+        return jsonify({
+            "count": 0,
+            "average": 0,
+            "min": 0,
+            "max": 0
+        }), 200
+
+    return jsonify({
+        "count": len(marks),
+        "average": sum(marks) / len(marks),
+        "min": min(marks),
+        "max": max(marks)
+    }), 200
 
 @app.route("/")
 def health():

@@ -2,7 +2,10 @@
 FROM node:20-alpine AS build
 WORKDIR /app
 
-COPY package.json ./
+# Copy package manifests first so Docker caches installs when dependencies don't change
+COPY package*.json ./
+# Ensure devDependencies are installed for the build step
+ENV NODE_ENV=development
 RUN npm install
 
 COPY . .
